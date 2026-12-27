@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis asignaturas</title>
+<meta name="description" content="Gestor de asignaturas del Grado en Ingeniería Informática de la UOC.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png"><link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="theme-color" content="#cbe8f0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1b4452" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Asignaturas">
+<style>
+@font-face{font-family:"Sofia Sans Semi Condensed";src:url(fuentes/sofia-sans-semi-condensed.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+@font-face{font-family:"Sofia Sans";src:url(fuentes/sofia-sans.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1424);--ink:light-dark(#0a2a66,#e8f0ff);--soft:light-dark(#4b608a,#a5b6d6);--line:light-dark(#c3cde0,#33415f);--mark:light-dark(#b8f25e,#a6e64c);--mink:light-dark(#0a2a66,#0c1a08);--bad:light-dark(#b3261e,#ff9d94);
+--dev:light-dark(#cbe8f0,#1b4452);--des:light-dark(#e3c6bb,#5a362b);--com:light-dark(#e3e6e9,#39404b);--con:light-dark(#a9bfde,#2b4576);--cie:light-dark(#e0d8c3,#4b4431);--pro:light-dark(#c6c8cc,#4a4c53);--sis:light-dark(#eedfb4,#594a1f);--xar:light-dark(#9bd6e9,#0f546d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.card,button,select{font-family:"Sofia Sans Semi Condensed","Arial Narrow",sans-serif}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1;font-weight:800}
+.band{padding-inline:max(16px,calc((100vw - 1240px)/2))}@media(min-width:900px){.band{padding-inline:max(40px,calc((100vw - 1240px)/2))}}
+button,select,input,textarea{font-size:16px;color:inherit;border-radius:6px}
+button,select,input:not([type=checkbox]){min-height:44px}
+button{background:none;border:1.5px solid var(--ink);padding:6px 14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button.main{background:var(--ink);color:var(--bg)}
+select,input,textarea{background:var(--bg);border:1.5px solid var(--line);padding:8px 10px;font-family:inherit;width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);flex:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.soft{color:var(--soft)}.bad{color:var(--bad)}[hidden]{display:none!important}
+.mk{background:var(--mark);color:var(--mink);border-radius:9px;padding:1px 7px;margin-left:-7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--dev);padding-block:calc(26px + env(safe-area-inset-top,0px)) 22px}
+header h1{font-size:20px;font-weight:600}
+.big{font-size:clamp(34px,5.5vw,52px);line-height:1.05;font-weight:800;margin:4px 0 16px}
+.bar{display:flex;height:26px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%}
+.s-rec{background:var(--mark)}.s-apr{background:light-dark(#4fae2e,#5fbf3c)}.s-enc{background:var(--ink)}.s-pla{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 8px)}
+.figs{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}.figs span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+.figs b{font-size:19px}.figs .k::before{background:inherit;display:none}
+.figs i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.ask{background:var(--mark);color:var(--mink);padding-block:14px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.ask p{flex:1 1 320px}.ask button{border-color:var(--mink)}.ask .main{background:var(--mink);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding-block:18px 14px;align-items:center}
+nav .tab[aria-current=true]{background:var(--ink);color:var(--bg)}nav .sp{flex:1}
+</style>
+<header class="band">
+<h1>Grado en Ingeniería Informática, UOC</h1>
+<p class="big" id="big">Cargando…</p>
+<div class="bar" id="bar" role="img" aria-label="Progreso en ECTS"></div>
+<div class="figs" id="figs"></div>
+</header>
+<div class="ask band" id="ask" hidden><p><b>Empieza por lo que ya tengas hecho.</b> Pulsa cada asignatura para marcar su estado, o carga una copia en «Importar y exportar».</p><button class="main" data-act="askno">Entendido</button></div>
+<div class="band bad" id="nostore" hidden style="padding-block:12px">Este navegador no deja guardar datos aquí: los cambios se perderán al cerrar.</div>
+<nav class="band" aria-label="Vistas">
+<button class="tab" data-view="mapa">Mapa</button><button class="tab" data-view="semestres">Semestres</button><button class="tab" data-view="lista">Lista</button>
+<span class="sp"></span><button data-act="undo" class="undo" disabled>Deshacer</button><button data-act="new">Añadir asignatura</button><button data-act="data">Importar y exportar</button>
+</nav>
+
+<style>
+main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+body.drop::after{content:"Suelta aquí la copia JSON";position:fixed;inset:12px;display:grid;place-items:center;border:4px dashed var(--ink);border-radius:20px;background:var(--dev);font:600 28px "Sofia Sans Semi Condensed",sans-serif;z-index:9}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:end}.tools label{flex:1 1 170px;max-width:340px;font-size:14px}
+.scroll{overflow-x:auto;padding:4px 4px 14px}
+.map{position:relative;display:grid;grid-template-columns:repeat(6,minmax(138px,1fr));gap:34px 36px;min-width:1010px}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.map path{fill:none;stroke:var(--ink);stroke-width:1.5;opacity:.45}.map path.on{stroke-width:3.5;opacity:1}
+.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:88px;text-align:left;border:0;border-top:6px solid var(--ink);border-radius:0 0 5px 5px;padding:8px 11px;font-weight:600;font-size:17px;line-height:1.2;color:var(--ink)}
+.card.opt{border-top-style:dashed}.card small{font-size:14px;font-weight:500;display:flex;justify-content:space-between;gap:6px}
+.card.enc{background:var(--ink)!important;color:var(--bg)}.card.enc{border-top-color:var(--soft)}
+.card.pla{outline:2px dashed var(--ink);outline-offset:2px}
+.card:hover{filter:brightness(1.04)}.card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}.keys i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.sem{border-top:3px solid var(--ink);padding:14px 0 30px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px 32px}
+@media(max-width:760px){.sem{grid-template-columns:minmax(0,1fr)}}
+.sub{border-radius:6px;padding:12px 14px;margin-bottom:10px}.sub h3{font-size:20px;line-height:1.2}
+.sub button.nm{border:0;padding:0;min-height:32px;text-align:left;font-size:20px;font-weight:800}
+.sub ul{list-style:none;margin:8px 0 0;padding:0}.sub li label{display:flex;gap:10px;align-items:center;min-height:40px}.sub li span:first-of-type{flex:1}
+.done{text-decoration:line-through}
+.row{display:grid;grid-template-columns:10px minmax(0,1fr) 130px 150px 60px;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;font-weight:500}
+.row b{font-size:18px;font-weight:600}.row i{align-self:stretch;border-radius:3px}.row small{display:block;font-size:14px;color:var(--soft)}.row:hover{background:var(--com)}
+@media(max-width:600px){.row{grid-template-columns:10px minmax(0,1fr) 104px}.row .h{display:none}}
+</style>
+<main class="band" id="main"></main>
+
+<style>
+dialog{border:0;border-radius:10px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#04102ab0}
+.dh{padding:18px 20px;border-top:8px solid var(--ink)}.dh h2{margin-bottom:4px}.db{padding:16px 20px;display:grid;gap:18px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.f label,.db>label{font-size:14px;font-weight:600}
+.pre button{min-height:36px;padding:3px 10px;margin:4px 6px 0 0;font-size:15px;border-color:var(--line)}
+.ent{display:grid;grid-template-columns:22px minmax(0,1fr) 145px 66px 66px 44px;gap:8px;align-items:center;margin-bottom:8px}.ent button{padding:0}
+@media(max-width:600px){.ent{grid-template-columns:22px 1fr 1fr 44px;border-bottom:1px solid var(--line);padding-bottom:10px}.ent .en{grid-column:2/4}.ent .ex{grid-column:4;grid-row:1}.ent .ed{grid-column:1/3}.ent .ep{grid-column:3}.ent .eq{grid-column:4}.ent .ep,.ent .eq,.ent .ed{padding-inline:6px}}
+.df{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap}.df .sp{flex:1}
+</style>
+<dialog id="dlg" aria-label="Detalle"></dialog>
+
+<script>
+{
+const KEY='mis-asignaturas-v1', UIK='mis-asignaturas-ui';
+const MAT={dev:'Desenvolupament de programari',des:'Destreses professionals',com:'Enginyeria de computadors',con:'Enginyeria del coneixement',cie:'Fonaments científics',pro:'Projectes',sis:'Sistemes d’informació',xar:'Sistemes operatius, distribuïts i xarxes'};
+const ST={pen:'Pendiente',pla:'Planificada',enc:'En curso',apr:'Aprobada',rec:'Reconocida',sus:'Suspendida'};
+const OF=['Cada semestre','Solo otoño','Solo primavera'];
+// id, nombre, materia, obligatoria, oferta (0 siempre, 1 otoño, 2 primavera), previas recomendadas, ects, avisos (m: mates, a: anglès)
+const BASE=[
+['ALG','Àlgebra','cie',1,0,'',6,'m'],['LOG','Lògica','cie',1,0,''],['EP','Enginyeria del programari','dev',1,0,''],['FP','Fonaments de programació','dev',1,0,'',6,'m'],['FC','Fonaments de computadors','com',1,0,'',6,'m'],['CC','Competència comunicativa per a professionals TIC','des',1,0,''],
+['ANA','Anàlisi matemàtica','cie',1,0,'ALG',6,'m'],['EC','Estructura de computadors','com',1,0,'FC FP'],['TEX','Treball en equip a la xarxa','des',1,0,''],
+['EST','Estadística','cie',1,0,'ANA',6,'m'],['GRF','Grafs i complexitat','cie',1,0,'ALG LOG PP',6,'m'],['PP','Pràctiques de programació','dev',1,0,'FP'],['SO','Sistemes operatius','xar',1,0,'EC PP'],['A1','Idioma modern I: Anglès','des',1,0,'TEX'],
+['FF','Fonaments físics de la informàtica','cie',1,0,'ANA',6,'m'],['IA','Intel·ligència artificial','con',1,0,'GRF'],['DPO','Disseny i programació orientada a objectes','dev',1,0,'PP EP'],['XAI','Xarxes i aplicacions Internet','xar',1,0,'SO DPO',6,'a'],['A2','Idioma modern II: Anglès','des',1,0,'A1'],
+['INI','Iniciació a les matemàtiques per a l’enginyeria','cie',0,0,''],['PEN','Pensament computacional per aprendre a programar','dev',0,0,''],['IPO','Interacció persona ordinador','dev',1,0,'EP'],['UBD','Ús de bases de dades','dev',1,0,'DPO'],['ASO','Administració de xarxes i sistemes operatius','xar',1,0,'SO'],['AGO','Administració i gestió d’organitzacions','des',1,0,''],
+['TFG','Treball Final de Grau','pro',1,0,'',12],['DBD','Disseny de bases de dades','dev',1,0,'UBD'],['SD','Sistemes distribuïts','xar',1,0,'XAI',6,'a'],['GP','Gestió de projectes','pro',1,0,'AGO'],
+['EXC','Estructura de xarxes de computadors','xar',0,2,'XAI',6,'a'],['SE','Sistemes encastats','com',0,1,'XAI PP'],['DSO','Disseny de sistemes operatius','xar',0,1,'SO'],['AC','Arquitectura de computadors','com',0,1,'SO'],['SXC','Seguretat en xarxes de computadors','xar',0,2,'XAI'],['ACA','Arquitectures de computadors avançades','com',0,2,'AC'],
+['ER','Enginyeria de requisits','dev',0,1,'EP'],['ADP','Anàlisi i disseny amb patrons','dev',0,0,'EP DPO'],['EPD','Enginyeria del programari de components i sistemes distribuïts','dev',0,2,'ADP'],['DED','Disseny d’estructures de dades','dev',0,0,'DPO GRF'],['PDP','Projecte de desenvolupament de programari','dev',0,1,'DBD GP IPO ER EPD DED'],
+['AUT','Autòmats i gramàtiques','con',0,2,'GRF ALG'],['REP','Representació del coneixement','con',0,2,'IA',6,'a'],['APR','Aprenentatge computacional','con',0,2,'IA'],['COM','Compiladors','con',0,1,'DPO EC AUT'],['MIN','Mineria de dades','con',0,0,'EST FP UBD',6,'a'],
+['FSI','Fonaments de sistemes d’informació','sis',0,1,'GP'],['CE','Comerç electrònic','xar',0,1,'UBD'],['DXC','Disseny de xarxes de computadors','xar',0,2,'EXC ASO'],['ISI','Integració de sistemes d’informació','sis',0,2,'FSI'],['ABD','Arquitectura de bases de dades','dev',0,1,'DBD',6,'a'],
+['IE','Iniciativa emprenedora','des',0,1,'GP'],['GF','Gestió funcional de serveis SI/TI','sis',0,2,'FSI'],['US','Ús de sistemes d’informació a les organitzacions','sis',0,2,'FSI'],['PL','Planificació i ús estratègic de sistemes d’informació','sis',0,1,'GF US'],
+['PE','Pràctiques en empresa','des',0,0,'',12],['CRI','Criptografia','xar',0,2,'ALG GRF DPO']
+].map(([id,n,m,o,of,p,e=6,av=''])=>({id,n,m,o,of,p:p?p.split(' '):[],e,av}));
+// cada mapa: filas de 6 columnas, '.' vacío
+const MAPS={ob:['Obligatorias',['ALG LOG EP FP FC CC','ANA . . . EC TEX','EST GRF . PP SO A1','FF IA . DPO XAI A2','INI PEN IPO UBD ASO AGO','TFG . . DBD SD GP']],
+ec:['Itinerario: Enginyeria de Computadors',['. XAI PP . SO .','SD EXC SE ASO DSO AC','. SXC . . . ACA']],
+ep:['Itinerario: Enginyeria del Programari',['. . EP . DPO .','. IPO ER ADP . .','DBD . . EPD DED GRF','GP . PDP . . .']],
+co:['Itinerario: Computació',['DPO . ALG . . .','. GRF . IA . EST','DED . AUT REP APR FP','EC COM . . MIN UBD']],
+ti:['Itinerario: Tecnologies de la Informació',['XAI SO GP EP UBD DBD','SXC ASO FSI IPO CE ABD','EXC DXC ISI . . .']],
+si:['Itinerario: Sistemes d’Informació',['EP GP . FSI . .','. IE ISI GF US .','. . . PL . .']],
+op:['Optativas sin itinerario y añadidas',['. ALG GRF DPO . .','PE . CRI . . .']]};
+
+// flechas que ya salen en el mapa de obligatorias y aquí cruzarían otras tarjetas
+const HIDE={ec:'SO>XAI',co:'DPO>UBD FP>EC'};
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const nf=(x,d=2)=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:d});
+const curSem=()=>{const d=new Date(),m=d.getMonth()+1,y=d.getFullYear();return m>=8?y+'1':m===1?(y-1)+'1':(y-1)+'2'};
+const nextSem=s=>s.slice(4)==='1'?s.slice(0,4)+'2':(+s.slice(0,4)+1)+'1';
+const semN=s=>{if(!s)return'Sin semestre';const y=+s.slice(0,4);return(s[4]==='1'?'Otoño ':'Primavera ')+y+'\u2011'+String(y+1).slice(2)};
+const seed=()=>({v:1,subs:{},custom:[],meta:240,ask:true});
+const valid=s=>s&&typeof s==='object'&&s.subs&&typeof s.subs==='object'&&Array.isArray(s.custom);
+let S,ui={view:innerWidth<640?'lista':'mapa',map:'ob',q:'',f:'todas',g:'st'},undo=[],open=null;
+const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(valid(r))return r}catch{}return null};
+S=load()||seed();
+try{Object.assign(ui,JSON.parse(localStorage.getItem(UIK))||{})}catch{}
+if(!MAPS[ui.map])ui.map='ob';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('nostore').hidden=true}catch{$('nostore').hidden=false}};
+const saveUi=()=>{try{localStorage.setItem(UIK,JSON.stringify(ui))}catch{}};
+const all=()=>BASE.concat(S.custom), by=id=>all().find(a=>a.id===id), rec=id=>S.subs[id]||{}, st=id=>ST[rec(id).st]?rec(id).st:'pen';
+const ok=id=>['apr','rec'].includes(st(id)), ects=a=>+(rec(a.id).e??a.e)||0;
+const free=a=>a.id!=='TFG'&&['pen','sus'].includes(st(a.id))&&a.p.every(ok);
+const change=fn=>{undo.push(JSON.stringify(S));if(undo.length>50)undo.shift();fn();save();draw()};
+const edit=(id,o)=>change(()=>{S.subs[id]={...rec(id),...o}});
+const setSt=(id,v)=>{const o={st:v};if(v==='enc'&&!rec(id).sem)o.sem=curSem();if(v==='pla'&&!rec(id).sem)o.sem=nextSem(curSem());if(v==='pen'||v==='rec')o.sem='';edit(id,o)};
+const name=a=>ok(a.id)?`<span class="mk">${esc(a.n)}</span>`:esc(a.n);
+const nota=id=>{const n=rec(id).nota;return n===undefined||n===''||n===null?null:+n};
+const cont=id=>{const e=(rec(id).ent||[]).filter(x=>x.q!==undefined&&x.q!==''&&+x.p>0),w=e.reduce((t,x)=>t+ +x.p,0);return w?{w,n:e.reduce((t,x)=>t+x.p*x.q,0)/w}:null};
+
+function head(){
+ const t={rec:0,apr:0,enc:0,pla:0};let ob=0,obT=0,op=0,gs=0,ge=0;
+ for(const a of all()){const s=st(a.id),e=ects(a);if(s in t)t[s]+=e;if(a.o)obT+=e;if(ok(a.id))a.o?ob+=e:op+=e;if(s==='apr'&&nota(a.id)!==null){gs+=e*nota(a.id);ge+=e}}
+ const M=+S.meta||240,done=t.rec+t.apr,tot=Math.max(M,done+t.enc+t.pla);
+ $('big').textContent=done>=M?`${nf(done)} ECTS: grado completado`:`${nf(done)} de ${nf(M)} ECTS superados`;
+ $('bar').innerHTML=['rec','apr','enc','pla'].map(k=>`<i class="s-${k}" style="width:${t[k]/tot*100}%"></i>`).join('');
+ $('bar').setAttribute('aria-label',`Progreso: ${done} de ${M} ECTS`);
+ $('figs').innerHTML=[['rec','reconocidos'],['apr','aprobados'],['enc','en curso'],['pla','planificados']].filter(k=>t[k[0]]).map(([k,l])=>`<div><i class="s-${k}"></i><b>${nf(t[k])}</b> ${l}</div>`).join('')+
+ `<div><b>${nf(ob)}/${nf(obT)}</b> obligatorios</div><div><b>${nf(op)}/${nf(Math.max(0,M-obT))}</b> optativos</div><div><b>${ge?nf(gs/ge):'Sin notas'}</b> ${ge?'de nota media':'todavía'}</div>`;
+ $('ask').hidden=!S.ask;
+}
+const foot=a=>{const s=st(a.id),n=nota(a.id);if(s==='apr')return n!==null?'Nota '+nf(n):'Aprobada';if(s==='pen')return a.id==='TFG'?'Al final del grado':free(a)?'Disponible':'';return ST[s]};
+function card(a,pos=''){return `<button class="card ${st(a.id)} ${a.o?'':'opt'}" data-id="${esc(a.id)}" style="background:var(--${a.m});${pos}"><span>${name(a)}</span><small><span>${foot(a)}</span><span>${['','Otoño','Primavera'][a.of]||''}</span></small></button>`}
+function vMap(){
+ const rows=[...MAPS[ui.map][1]];
+ if(ui.map==='op')for(let i=0;i<S.custom.length;i+=6)rows.push(S.custom.slice(i,i+6).map(a=>a.id).join(' '));
+ let h='';rows.forEach((r,y)=>r.split(' ').forEach((id,x)=>{const a=id!=='.'&&by(id);if(a)h+=card(a,`grid-row:${y+1};grid-column:${x+1}${id==='TFG'?'/span 2':''}`)}));
+ return `<div class="tools"><label>Parte del plan<select id="map">${Object.entries(MAPS).map(([k,v])=>`<option value="${k}" ${k===ui.map?'selected':''}>${v[0]}</option>`).join('')}</select></label><p class="soft" style="flex:2 1 300px">Las flechas indican qué conviene haber superado antes. Pulsa una asignatura para editarla.</p></div>
+ <div class="scroll"><div class="map" id="mp"><svg aria-hidden="true"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ink);stroke:none;opacity:1"/></marker></defs><g id="eg"></g></svg>${h}</div></div>
+ <div class="keys">${Object.entries(MAT).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('')}<span>Borde superior discontinuo: optativa</span></div>`}
+function edges(){
+ const mp=$('mp');if(!mp)return;const c=[...mp.querySelectorAll('.card')],P={};
+ c.forEach(e=>P[e.dataset.id]={x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight});
+ let h='';for(const b in P)for(const a of by(b).p){const p=P[a],q=P[b];if(!p||(HIDE[ui.map]||'').includes(a+'>'+b))continue;let d;
+  const px=p.x+p.w/2,qx=q.x+q.w/2,off=Math.sign(px-qx)*Math.min(28,q.w/4);
+  if(Math.abs(p.y-q.y)<20){const r=q.x>p.x,x1=r?p.x+p.w:p.x,x2=r?q.x-2:q.x+q.w+2;d=`M${x1} ${p.y+p.h/2}L${x2} ${q.y+q.h/2}`}
+  else if(Math.abs(px-qx)<9&&Object.values(P).some(z=>z.x===q.x&&z.y>p.y&&z.y<q.y)){const g=p.x+p.w+14;d=`M${p.x+p.w} ${p.y+p.h/2}H${g}V${q.y+q.h/2}H${q.x+q.w+2}`}
+  else{const y1=p.y+p.h,y2=q.y-2,k=Math.min(60,(y2-y1)/2+8);d=`M${px-off} ${y1}C${px-off} ${y1+k} ${qx+off} ${y2-k} ${qx+off} ${y2}`}
+  h+=`<path d="${d}" data-a="${esc(a)}" data-b="${esc(b)}" marker-end="url(#ar)"/>`}
+ $('eg').innerHTML=h}
+const hot=id=>document.querySelectorAll('#eg path').forEach(p=>p.classList.toggle('on',!!id&&(p.dataset.a===id||p.dataset.b===id)));
+const dF=f=>new Date(f+'T00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+const days=f=>Math.round((new Date(f+'T00:00')-new Date().setHours(0,0,0,0))/864e5);
+const when=x=>{if(!x.f)return'sin fecha';const d=days(x.f);return dF(x.f)+(x.ok?'':d<0?' (vencida)':d===0?' (hoy)':d===1?' (mañana)':d<15?` (en ${d} días)`:'')};
+function vSem(){
+ const c=curSem(),n=nextSem(c),set=new Set([c,n]);all().forEach(a=>{const r=rec(a.id);if(r.sem)set.add(r.sem)});
+ const add=s=>{const t=+s[4],l=all().filter(a=>['pen','sus'].includes(st(a.id))&&(!a.of||a.of===t)).sort((a,b)=>free(b)-free(a)||a.n.localeCompare(b.n,'ca'));
+  const o=f=>l.filter(a=>free(a)===f).map(a=>`<option value="${esc(a.id)}">${esc(a.n)}</option>`).join('');
+  return `<label class="soft" style="font-size:14px">Añadir a este semestre<select data-add="${s}" id="add${s}"><option value="">Elige asignatura…</option><optgroup label="Con las previas superadas">${o(true)}</optgroup><optgroup label="Con previas pendientes">${o(false)}</optgroup></select></label>`};
+ return [...set].sort().reverse().map(s=>{const l=all().filter(a=>rec(a.id).sem===s),e=l.reduce((t,a)=>t+ects(a),0);
+  return `<section class="sem"><div><h2>${semN(s)}</h2><p>${s===c?'<b>Semestre actual</b>, ':s===n?'Siguiente, ':''}${nf(e)} ECTS</p></div><div>${l.map(a=>{const r=rec(a.id),k=cont(a.id),en=[...(r.ent||[])].sort((x,y)=>(x.f||'9').localeCompare(y.f||'9'));
+   return `<div class="sub" style="background:var(--${a.m})"><button class="nm" data-id="${esc(a.id)}">${name(a)}</button><p>${ST[st(a.id)]}, ${nf(ects(a))} ECTS${nota(a.id)!==null?`, nota ${nf(nota(a.id))}`:k?`, llevas un ${nf(k.n)} con el ${nf(k.w)} % evaluado`:''}</p>${en.length?`<ul>${en.map(x=>`<li><label><input type="checkbox" data-chk="${esc(a.id)}" data-e="${esc(x.id)}" ${x.ok?'checked':''}><span class="${x.ok?'done':''}">${esc(x.n||'Entrega')}</span><span class="${x.f&&!x.ok&&days(x.f)<0?'bad':''}">${when(x)}</span></label></li>`).join('')}</ul>`:''}</div>`}).join('')||'<p class="soft" style="margin-bottom:10px">Nada apuntado todavía.</p>'}${s>=c?add(s):''}</div></section>`}).join('')}
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f·]/g,'').toLowerCase();
+function rows(){
+ const F={todas:()=>1,free,ob:a=>a.o,op:a=>!a.o,...Object.fromEntries(Object.keys(ST).map(k=>[k,a=>st(a.id)===k]))};
+ const l=all().filter(a=>(F[ui.f]||F.todas)(a)&&norm(a.id+' '+a.n+' '+MAT[a.m]).includes(norm(ui.q)));
+ const G={st:[['enc','pla','sus','pen','apr','rec'],a=>st(a.id),k=>ST[k]],m:[Object.keys(MAT),a=>a.m,k=>MAT[k]],t:[[1,0],a=>+!!a.o,k=>k?'Obligatorias':'Optativas']}[ui.g]||[];
+ return G[0].map(k=>{const x=l.filter(a=>G[1](a)===k);return x.length?`<h2 style="margin:26px 0 8px;font-size:22px">${G[2](k)} <span class="soft">${x.length}</span></h2>${x.map(a=>`<button class="row" data-id="${esc(a.id)}"><i style="background:var(--${a.m})"></i><span><b>${name(a)}</b><small>${MAT[a.m]}${a.of?', '+OF[a.of].toLowerCase():''}</small></span><span>${foot(a)||'Faltan previas'}</span><span class="h">${rec(a.id).sem?semN(rec(a.id).sem):''}</span><span class="h">${nf(ects(a))} ECTS</span></button>`).join('')}`:''}).join('')||'<p style="padding:30px 0">Ninguna asignatura coincide. Prueba con otro filtro.</p>'}
+const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${String(v)===k?'selected':''}>${l}</option>`).join('');
+const vList=()=>`<div class="tools"><label>Buscar<input id="q" type="search" value="${esc(ui.q)}" placeholder="Nombre o materia"></label><label>Mostrar<select id="f">${opt({todas:'Todas',free:'Disponibles (previas superadas)',ob:'Obligatorias',op:'Optativas',...ST},ui.f)}</select></label><label>Agrupar por<select id="g">${opt({st:'Estado',m:'Materia',t:'Tipo'},ui.g)}</select></label></div><div id="rows">${rows()}</div>`;
+function draw(){
+ head();const sc=document.querySelector('.scroll')?.scrollLeft||0;
+ $('main').innerHTML={mapa:vMap,semestres:vSem,lista:vList}[ui.view]();
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.view===ui.view));
+ document.querySelectorAll('.undo').forEach(b=>b.disabled=!undo.length);
+ const s=document.querySelector('.scroll');if(s){s.scrollLeft=sc;edges();ro.disconnect();ro.observe($('mp'))}
+}
+const ro=new ResizeObserver(()=>edges());
+
+const dlg=$('dlg');
+const contTxt=id=>{const k=cont(id),t=(rec(id).ent||[]).reduce((s,x)=>s+(+x.p||0),0);return (k?`Media ponderada: ${nf(k.n)} con el ${nf(k.w)} % evaluado.`:'Pon peso y nota en las entregas para ver la media.')+(t>100?` Los pesos suman ${nf(t)} %.`:'')};
+const warn=a=>{const s=rec(a.id).sem;return s&&a.of&&+s[4]!==a.of?`Según el plan se ofrece ${OF[a.of].toLowerCase()}.`:''};
+function detail(){
+ const a=by(open);if(!a){dlg.close();return}const r=rec(a.id),s=st(a.id),y=+curSem().slice(0,4),sems={'':'Sin semestre'};
+ for(let i=y+4;i>=y-6;i--)for(const t of[2,1])sems[' '+i+t]=semN(''+i+t);
+ const ab=all().filter(b=>b.p.includes(a.id)),ch=l=>l.map(i=>{const b=by(i);return b?`<button data-go="${esc(i)}">${name(b)}</button>`:''}).join('');
+ dlg.innerHTML=`<div class="dh" style="background:var(--${a.m})"><h2>${esc(a.n)}</h2><p>${MAT[a.m]}. ${a.o?'Obligatoria':'Optativa'}. ${OF[a.of]}.${a.av==='a'?' Parte de los recursos en inglés.':a.av==='m'?' Si vas flojo de mates, se recomienda antes Iniciació a les matemàtiques.':''}</p></div>
+ <div class="db"><div class="seg" role="group" aria-label="Estado">${Object.entries(ST).map(([k,l])=>`<button data-st="${k}" aria-pressed="${k===s}">${l}</button>`).join('')}</div>
+ <div><div class="f"><label>Semestre<select id="d-sem" data-k="sem">${opt(sems,r.sem?' '+r.sem:'')}</select></label><label>Nota final<input id="d-nota" data-k="nota" type="number" min="0" max="10" step="0.1" inputmode="decimal" value="${esc(r.nota)}"></label><label>ECTS<input id="d-e" data-k="e" type="number" min="0" max="60" step="0.5" value="${ects(a)}"></label></div><p class="bad" id="warn">${warn(a)}</p></div>
+ ${a.p.length?`<div class="pre"><b>Conviene haber superado antes</b><br>${ch(a.p)}</div>`:''}${ab.length?`<div class="pre"><b>Abre paso a</b><br>${ch(ab.map(b=>b.id))}</div>`:''}
+ <div><b>Entregas</b><p class="soft" id="cont" style="margin-bottom:8px">${contTxt(a.id)}</p>${(r.ent||[]).map(x=>`<div class="ent" data-e="${esc(x.id)}"><input type="checkbox" data-ek="ok" aria-label="Entregada" ${x.ok?'checked':''}><input class="en" data-ek="n" aria-label="Nombre" placeholder="Nombre" value="${esc(x.n)}"><input class="ed" type="date" data-ek="f" aria-label="Fecha límite" value="${esc(x.f)}"><input class="ep" type="number" min="0" max="100" data-ek="p" aria-label="Peso en %" placeholder="%" value="${esc(x.p)}"><input class="eq" type="number" min="0" max="10" step="0.1" data-ek="q" aria-label="Nota" placeholder="Nota" value="${esc(x.q)}"><button class="ex" data-act="entdel" aria-label="Eliminar entrega">×</button></div>`).join('')}<button data-act="entadd">Añadir entrega</button></div>
+ <label>Apuntes<textarea id="d-notes" data-k="notes" rows="3">${esc(r.notes)}</textarea></label></div>
+ <div class="df">${S.custom.includes(a)?'<button data-act="del">Eliminar asignatura</button>':''}<span class="sp"></span><button data-act="undo" class="undo" ${undo.length?'':'disabled'}>Deshacer</button><button class="main" data-act="close">Listo</button></div>`;
+ if(!dlg.open)dlg.showModal()}
+const show=id=>{open=id;detail();dlg.scrollTop=0};
+function newForm(){open=null;dlg.innerHTML=`<form id="nf"><div class="dh" style="background:var(--dev)"><h2>Añadir asignatura</h2><p>Para las que no salen en el plan.</p></div><div class="db"><label>Nombre<input id="n-n" required maxlength="120"></label><div class="f"><label>Materia<select id="n-m">${opt(MAT,'dev')}</select></label><label>Tipo<select id="n-o">${opt({0:'Optativa',1:'Obligatoria'},0)}</select></label><label>Se ofrece<select id="n-of">${opt({0:OF[0],1:OF[1],2:OF[2]},0)}</select></label><label>ECTS<input id="n-e" type="number" min="0" max="60" step="0.5" value="6" required></label></div></div><div class="df"><span class="sp"></span><button type="button" data-act="close">Cancelar</button><button class="main">Añadir</button></div></form>`;dlg.showModal()}
+function dataForm(){open=null;dlg.innerHTML=`<div class="dh" style="background:var(--dev)"><h2>Importar y exportar</h2><p>Todo se guarda solo en este dispositivo. Usa una copia JSON para pasarlo a otro o para no perderlo.</p></div><div class="db">
+ <div><b>Traer datos</b><p class="soft" style="margin-bottom:8px">Sustituyen a los que hay ahora. Puedes volver atrás con Deshacer.</p><div class="seg"><button class="main" data-act="pick">Elegir archivo JSON</button><button data-act="paste">Pegar lo copiado</button></div><input type="file" id="file" accept=".json,application/json,text/plain" hidden></div>
+ <p id="msg" role="status" style="font-weight:700"></p>
+ <div><b>Llevarse los datos</b><div class="seg" style="margin-top:8px"><button data-act="down">Guardar archivo</button><button data-act="copy">Copiar texto</button></div></div>
+ <details><summary style="min-height:44px;padding-top:10px;cursor:pointer">Ver o pegar el texto a mano</summary><textarea id="js" rows="8" spellcheck="false" aria-label="Datos en JSON" style="font-family:monospace;font-size:16px;margin-bottom:8px">${esc(JSON.stringify(S,null,1))}</textarea><button data-act="import">Cargar este texto</button></details>
+ <label style="max-width:220px">ECTS totales del grado<input id="meta" type="number" min="1" max="600" value="${esc(S.meta)}"></label></div><div class="df"><button data-act="reset">Vaciar todo</button><span class="sp"></span><button data-act="undo" class="undo" ${undo.length?'':'disabled'}>Deshacer</button><button class="main" data-act="close">Cerrar</button></div>`;dlg.showModal()}
+const say=t=>{const m=$('msg');if(m)m.textContent=t};
+const put=t=>{const j=$('js');if(j)j.value=t};
+function bring(txt){
+ let o;try{o=JSON.parse(String(txt).replace(/^\uFEFF/,'').trim())}catch{return say('Eso no es una copia válida. Tiene que ser el JSON completo.')}
+ if(!valid(o))return say('Ese JSON no es una copia de esta app.');
+ let c;try{c=clean(o)}catch{return say('Esa copia está dañada y no se ha cargado.')}
+ const ids=Object.keys(c.subs),k=ids.filter(i=>BASE.some(b=>b.id===i)||c.custom.some(b=>b.id===i));
+ if(k.length<ids.length/2)return say('Esa copia es de otro grado, así que no se ha cargado.');
+ c.subs=Object.fromEntries(k.map(i=>[i,c.subs[i]]));
+ change(()=>{S=c});put(JSON.stringify(S,null,1));say(k.length===1?'Cargada 1 asignatura con datos.':`Cargadas ${k.length} asignaturas con datos.`)}
+const bringFile=f=>{if(!f)return;if(f.size>5e6)return say('Ese archivo es demasiado grande para ser una copia.');f.text().then(bring,()=>say('No se ha podido leer el archivo.'))};
+
+const clean=o=>{const i=v=>typeof v==='string'&&/^[\w-]{1,40}$/.test(v);
+ return {v:1,meta:+o.meta||240,ask:!!o.ask,custom:o.custom.filter(a=>a&&i(a.id)&&!BASE.some(b=>b.id===a.id)&&MAT[a.m]).map(a=>({id:a.id,n:String(a.n),m:a.m,o:+!!a.o,of:[0,1,2].includes(a.of)?a.of:0,p:[],e:+a.e||0,av:''})),
+ subs:Object.fromEntries(Object.entries(o.subs).filter(([k,r])=>i(k)&&r&&typeof r==='object').map(([k,r])=>[k,{...r,sem:/^\d{4}[12]$/.test(r.sem)?r.sem:'',ent:Array.isArray(r.ent)?r.ent.filter(x=>x&&typeof x==='object').map(x=>({...x,id:i(x.id)?x.id:uid(),f:/^\d{4}-\d\d-\d\d$/.test(x.f)?x.f:''})):[]}]))}};
+const manual=()=>{const d=dlg.querySelector('details');d.open=true;$('js').select();say('El navegador no deja leer lo copiado. Pégalo en el recuadro y pulsa «Cargar este texto».')};
+const A={
+ undo(){if(!undo.length)return;S=JSON.parse(undo.pop());save();draw();if(dlg.open&&open)detail();else if($('js')){put(JSON.stringify(S,null,1));say('Cambio deshecho.')}},
+ new:newForm,data:dataForm,close(){dlg.close()},
+ askno(){change(()=>{S.ask=false})},
+ entadd(){edit(open,{ent:[...(rec(open).ent||[]),{id:uid(),n:''}]});detail();[...dlg.querySelectorAll('.en')].pop().focus()},
+ entdel(b){const e=b.closest('.ent').dataset.e;edit(open,{ent:rec(open).ent.filter(x=>x.id!==e)});detail()},
+ del(){const id=open;dlg.close();change(()=>{S.custom=S.custom.filter(a=>a.id!==id);delete S.subs[id]})},
+ copy(){const t=$('js');navigator.clipboard.writeText(t.value).then(()=>$('msg').textContent='Copiado.').catch(()=>{t.select();$('msg').textContent='No se ha podido copiar. El texto está seleccionado: usa Ctrl+C.'})},
+ import(){bring($('js').value)},
+ pick(){$('file').click()},
+ paste(){if(!navigator.clipboard?.readText)return manual();navigator.clipboard.readText().then(bring,manual)},
+ async down(){const d=new Date(),n=`asignaturas-informatica-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);say('Archivo guardado en Descargas: '+n)},
+ reset(){change(()=>{S=seed()});put(JSON.stringify(S,null,1));say('Datos vaciados. Puedes recuperarlos con Deshacer.')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===dlg)return dlg.close();if(!b)return;const d=b.dataset;
+ if(d.act)A[d.act](b);else if(d.view){ui.view=d.view;saveUi();draw()}else if(d.id)show(d.id);else if(d.go)show(d.go);else if(d.st){setSt(open,d.st);detail();dlg.querySelector(`[data-st=${d.st}]`).focus()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(t.id==='file'){bringFile(t.files[0]);t.value='';return}
+ if(t.id==='map'){ui.map=t.value;saveUi();draw();$('map').focus()}
+ else if(t.id==='f'||t.id==='g'){ui[t.id]=t.value;saveUi();$('rows').innerHTML=rows()}
+ else if(t.id==='meta'){if(+t.value>0){change(()=>{S.meta=+t.value});$('js').value=JSON.stringify(S,null,1)}}
+ else if(d.add){if(t.value)edit(t.value,{st:d.add===curSem()?'enc':'pla',sem:d.add})}
+ else if(d.chk){edit(d.chk,{ent:rec(d.chk).ent.map(x=>x.id===d.e?{...x,ok:t.checked}:x)});document.querySelector(`[data-chk="${d.chk}"][data-e="${d.e}"]`)?.focus()}
+ else if(open&&d.k){if(!t.checkValidity())return t.reportValidity();edit(open,{[d.k]:t.value.trim()});$('warn').textContent=warn(by(open))}
+ else if(open&&d.ek){if(!t.checkValidity())return t.reportValidity();const i=t.closest('.ent').dataset.e;edit(open,{ent:rec(open).ent.map(x=>x.id===i?{...x,[d.ek]:d.ek==='ok'?t.checked:t.value}:x)});$('cont').textContent=contTxt(open)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;saveUi();$('rows').innerHTML=rows()}});
+document.addEventListener('submit',e=>{if(e.target.id!=='nf')return;e.preventDefault();const a={id:uid(),n:$('n-n').value.trim(),m:$('n-m').value,o:+$('n-o').value,of:+$('n-of').value,p:[],e:+$('n-e').value,av:''};if(!a.n)return;change(()=>S.custom.push(a));show(a.id)});
+for(const v of['pointerover','focusin'])$('main').addEventListener(v,e=>hot(e.target.closest('.card')?.dataset.id));
+dlg.addEventListener('close',()=>{const i=open;open=null;if(i)document.querySelector(`#main [data-id="${i}"]`)?.focus({preventScroll:true})});
+addEventListener('storage',e=>{if(e.key===KEY){const n=load();if(n){S=n;undo=[];draw();if(dlg.open&&open)detail()}}});
+const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragover',e=>{if(files(e)){e.preventDefault();document.body.classList.add('drop')}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+addEventListener('drop',e=>{if(!files(e))return;e.preventDefault();document.body.classList.remove('drop');const f=e.dataTransfer.files[0];if(dlg.open)dlg.close();setTimeout(()=>{dataForm();bringFile(f)})});
+save();draw();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
